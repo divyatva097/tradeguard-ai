@@ -39,6 +39,7 @@ SAFE_AUTONOMOUS_ACTIONS = frozenset(
         Action.SEND_WARNING,
         Action.APPLY_RATE_LIMIT,
         Action.REQUIRE_STEP_UP_AUTH,
+        Action.FREEZE_ACCOUNT,
     }
 )
 
