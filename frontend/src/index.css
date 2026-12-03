@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Design tokens. Colour encodes WHO acted: teal = the agent, amber = a human is needed,
+   red = account-stopping severity. Ink navy carries the live market tape. */
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-ink: #14213d;
+  --color-ink-soft: #22335a;
+  --color-paper: #f1f3f7;
+  --color-panel: #ffffff;
+  --color-line: #d7dde8;
+  --color-muted: #5a6a82;
+  --color-agent: #0e7c86;
+  --color-agent-soft: #dff1f2;
+  --color-agent-bright: #5fd0d9;
+  --color-human: #a86200;
+  --color-human-soft: #fbeed6;
+  --color-human-bright: #f0b03f;
+  --color-alarm: #b3302a;
+  --color-alarm-soft: #f9e2e0;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-agent);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.figures {
+  font-variant-numeric: tabular-nums;
+}
+
+.wide {
+  font-stretch: 118%;
+}
+
+.narrow {
+  font-stretch: 86%;
+}
+
+/* A new case lands with a brief amber wash, then settles. The only unprompted motion on the page. */
+@keyframes arrive {
+  from {
+    background-color: var(--color-human-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.arrive {
+  animation: arrive 1.8s ease-out;
+}
+
+.meter-segment {
+  transition: width 600ms ease;
+}
+
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive {
+    animation: none;
+  }
+
+  .meter-segment {
+    transition: none;
+  }
+}

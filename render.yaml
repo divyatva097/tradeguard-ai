@@ -1,0 +1,30 @@
+# Render Blueprint: one free web service (all roles in one process) + one free Key Value (Redis).
+# Postgres lives on Supabase's free plan (it does not expire, unlike Render's free Postgres).
+# Deploy: Render dashboard > New > Blueprint > pick this repo. See SETUP_GUIDE.md, part 7.
+services:
+  - type: web
+    name: tradeguard-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ROLE
+        value: all
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tradeguard-kv
+          property: connectionString
+      - key: DATABASE_URL
+        sync: false # paste the Supabase "Session pooler" connection string when Render asks
+
+  - type: keyvalue
+    name: tradeguard-kv
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # reachable only from your Render services

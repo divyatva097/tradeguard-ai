@@ -1,0 +1,22 @@
+# Slack app manifest. Create the app with: api.slack.com/apps > Create New App > From a manifest.
+# Replace YOUR-BACKEND with your public backend host before (or after) creating the app.
+display_information:
+  name: TradeGuard AI
+  description: Compliance escalations with Approve / Freeze Account / Dismiss
+  background_color: "#14213d"
+features:
+  bot_user:
+    display_name: TradeGuard AI
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - chat:write
+      - chat:write.public
+settings:
+  interactivity:
+    is_enabled: true
+    request_url: https://YOUR-BACKEND.onrender.com/slack/events
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

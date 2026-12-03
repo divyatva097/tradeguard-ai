@@ -1,0 +1,54 @@
+name: AI review guardrail
+
+# Every pull request is reviewed by an LLM against the project's safety, security,
+# compliance and schema rules. A blocker fails this check; with branch protection
+# requiring it, the merge button stays disabled. See specs/06-evals-and-guardrails.md.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI review guardrail
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.pull_request.draft }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Review the diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Add ONE of these as a repository secret. Groq and Gemini have free tiers.
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Optional repository variables (Settings > Secrets and variables > Actions > Variables).
+          AI_REVIEW_PROVIDER: ${{ vars.AI_REVIEW_PROVIDER }}
+          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
+          AI_REVIEW_REQUIRE_LLM: ${{ vars.AI_REVIEW_REQUIRE_LLM || 'true' }}
+          AI_REVIEW_MAX_DIFF_CHARS: ${{ vars.AI_REVIEW_MAX_DIFF_CHARS }}
+        run: |
+          # Run the reviewer from the base branch so a pull request cannot rewrite its own reviewer.
+          git show "origin/${BASE_REF}:scripts/ai_review.py" > "${RUNNER_TEMP}/ai_review.py" 2>/dev/null \
+            || cp scripts/ai_review.py "${RUNNER_TEMP}/ai_review.py"
+          python "${RUNNER_TEMP}/ai_review.py" \
+            --repo-root "${GITHUB_WORKSPACE}" \
+            --base "origin/${BASE_REF}" \
+            --head HEAD \
+            --output "${RUNNER_TEMP}/ai-review.md"

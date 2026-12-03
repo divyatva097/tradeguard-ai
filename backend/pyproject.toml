@@ -1,0 +1,22 @@
+[project]
+name = "tradeguard-ai"
+version = "1.0.0"
+description = "Autonomous 24/7 trading surveillance and compliance operations with human-in-the-loop escalation"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["integration: needs a real Postgres (TEST_DATABASE_URL) or Redis (TEST_REDIS_URL)"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# Correctness rules only (syntax errors, undefined names, unused imports/variables).
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]

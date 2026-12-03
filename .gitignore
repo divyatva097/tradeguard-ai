@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.local
+*.pem
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+backend/evals/reports/
+ai-review.md
+ai-review.json
+
+# node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,85 @@
+# Local stack: Postgres (pgvector) + Redis + three backend services + the dashboard.
+#   docker compose up --build        then open http://localhost:5173
+#
+# The backend image is the same for all three services; ROLE selects what each one runs.
+# Optional keys (Slack, LLM) are read from a .env file next to this one (see .env.example).
+name: tradeguard
+
+x-backend: &backend
+  image: tradeguard-backend:local
+  build: ./backend
+  env_file:
+    - path: .env
+      required: false
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://tg:tg@postgres:5432/tradeguard
+  REDIS_URL: redis://redis:6379/0
+  DASHBOARD_URL: http://localhost:5173
+  CORS_ORIGINS: "*"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tg
+      POSTGRES_PASSWORD: tg
+      POSTGRES_DB: tradeguard
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tg -d tradeguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      ROLE: api
+    ports:
+      - "8000:8000"
+
+  ingestor:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      ROLE: ingestor
+
+  agent:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      ROLE: agent
+
+  dashboard:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
